@@ -1,0 +1,933 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="color-scheme" content="light dark"/>
+<link rel="icon" href="data:,"/>
+<title>Dashboard Admin ACPM — Depot Air Isi Ulang</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EEF4F4; --surface:#FFFFFF; --surface2:#F7FAFA; --surface3:#E6F0F0;
+  --ink:#0E2428; --ink2:#3D5A5E; --muted:#7A969A; --line:#DCE8E8;
+  --teal:#0A7C8A; --teal-d:#065E69; --teal-l:#E0F2F3; --cyan:#12A5B8;
+  --green:#1A9E6B; --green-l:#E2F4EB; --amber:#D98A12; --amber-l:#FEF3D8;
+  --red:#D94F4F; --red-l:#FDECEC; --blue:#2B7FFF; --blue-l:#E6F0FF;
+  --wa:#1FAF5A; --shadow:0 4px 24px rgba(10,60,66,.07); --shadow-sm:0 1px 6px rgba(10,60,66,.06);
+  --r-lg:20px; --r-md:14px; --r-sm:10px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0A1A1D; --surface:#12262A; --surface2:#162E33; --surface3:#1B383E;
+    --ink:#E6F2F2; --ink2:#A8C4C7; --muted:#6E8F93; --line:#1F3D42;
+    --teal:#2BB3C4; --teal-d:#7ED6DE; --teal-l:#173E44; --cyan:#2BB3C4;
+    --green:#3ECF8E; --green-l:#14362A; --amber:#F5B84C; --amber-l:#3A2E12;
+    --red:#FF7A7A; --red-l:#3A1E1E; --blue:#6BA8FF; --blue-l:#1A2F4A;
+    --shadow:0 4px 24px rgba(0,0,0,.35); --shadow-sm:0 1px 6px rgba(0,0,0,.3);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Plus Jakarta Sans",system-ui,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+button,[role="button"],select,input{min-height:36px;font-family:inherit}
+a{color:inherit;text-decoration:none}
+.mono{font-family:"JetBrains Mono",monospace}
+
+/* ===== LAYOUT ===== */
+.shell{display:flex;min-height:100vh}
+/* Sidebar */
+.sidebar{width:248px;flex-shrink:0;background:var(--teal-d);color:#D9F2F3;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;padding:22px 16px 18px}
+@media (prefers-color-scheme: dark){.sidebar{background:#0D2E33}}
+.brand{display:flex;align-items:center;gap:12px;padding:2px 8px 20px;border-bottom:1px solid rgba(255,255,255,.14)}
+.brand-mark{width:44px;height:44px;border-radius:13px;background:#fff;color:var(--teal-d);display:grid;place-items:center;font-weight:800;font-size:19px;letter-spacing:-.5px;flex-shrink:0}
+.brand b{font-size:19px;letter-spacing:.2px;color:#fff;display:block;line-height:1}
+.brand span{font-size:11.5px;opacity:.75;font-weight:500}
+.nav{margin-top:18px;display:flex;flex-direction:column;gap:3px;flex:1}
+.nav-label{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;opacity:.55;font-weight:700;padding:12px 10px 6px}
+.nav a{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:11px;font-size:14px;font-weight:600;color:#CDEBEC;min-height:42px;transition:.15s}
+.nav a:hover{background:rgba(255,255,255,.09);color:#fff}
+.nav a.active{background:#fff;color:var(--teal-d)}
+.nav a .ico{width:20px;text-align:center;font-size:16px;flex-shrink:0}
+.nav a .badge{margin-left:auto;background:#FFB020;color:#3A2700;font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px}
+.nav a.active .badge{background:var(--teal-l);color:var(--teal-d)}
+.side-card{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:14px;margin-top:14px}
+.side-card b{font-size:13px;color:#fff;display:block}
+.side-card p{font-size:12px;line-height:1.5;opacity:.8;margin:5px 0 10px}
+.side-card button{width:100%;border:0;background:#fff;color:var(--teal-d);font-weight:800;font-size:13px;border-radius:9px;cursor:pointer;padding:9px}
+.side-user{display:flex;align-items:center;gap:10px;padding:14px 8px 2px;border-top:1px solid rgba(255,255,255,.14);margin-top:14px}
+.avatar{width:38px;height:38px;border-radius:50%;background:#FFD166;color:#5A3E00;display:grid;place-items:center;font-weight:800;font-size:14px;flex-shrink:0}
+.side-user b{font-size:13.5px;color:#fff;display:block;line-height:1.2}
+.side-user span{font-size:11.5px;opacity:.7}
+
+/* Main */
+.main{flex:1;min-width:0;padding:26px 28px 40px;max-width:1440px;margin:0 auto;width:100%}
+.topbar{display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.topbar h1{font-size:26px;margin:0;letter-spacing:-.02em;line-height:1.15}
+.topbar .sub{color:var(--muted);font-size:13.5px;margin-top:5px;font-weight:500}
+.top-actions{margin-left:auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.search{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:0 12px;min-height:42px;box-shadow:var(--shadow-sm)}
+.search input{border:0;outline:0;background:transparent;color:var(--ink);font-size:13.5px;width:170px;font-family:inherit}
+.icon-btn{width:42px;height:42px;border-radius:11px;background:var(--surface);border:1px solid var(--line);display:grid;place-items:center;cursor:pointer;font-size:17px;position:relative;box-shadow:var(--shadow-sm);color:var(--ink)}
+.icon-btn .dot{position:absolute;top:9px;right:10px;width:8px;height:8px;background:var(--red);border-radius:50%;border:2px solid var(--surface)}
+.btn-primary{background:var(--teal);color:#fff;border:0;border-radius:11px;padding:0 18px;font-weight:700;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:42px;box-shadow:0 6px 16px rgba(10,124,138,.28)}
+.btn-primary:hover{background:var(--teal-d)}
+.btn-ghost{background:var(--surface);border:1px solid var(--line);color:var(--ink);border-radius:11px;padding:0 14px;font-weight:700;font-size:13px;cursor:pointer;min-height:38px}
+
+/* KPI */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:22px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:18px 20px;box-shadow:var(--shadow-sm)}
+.kpi-top{display:flex;align-items:center;justify-content:space-between}
+.kpi-ico{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:19px}
+.kpi .lbl{font-size:12.5px;color:var(--muted);font-weight:700;margin-top:12px}
+.kpi .val{font-size:27px;font-weight:800;letter-spacing:-.02em;margin-top:2px}
+.kpi .val small{font-size:13px;color:var(--muted);font-weight:600}
+.delta{font-size:11.5px;font-weight:800;padding:4px 8px;border-radius:99px}
+.delta.up{background:var(--green-l);color:var(--green)} .delta.down{background:var(--red-l);color:var(--red)}
+.kpi .foot{font-size:12px;color:var(--muted);margin-top:6px;font-weight:500}
+
+/* Grid rows */
+.row2{display:grid;grid-template-columns:1.9fr 1fr;gap:16px;margin-top:16px}
+.row3{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:16px;margin-top:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:20px;box-shadow:var(--shadow-sm)}
+.card-head{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.card-head h2{font-size:15.5px;margin:0;letter-spacing:-.01em}
+.card-head .hint{font-size:12px;color:var(--muted);font-weight:500}
+.card-head .right{margin-left:auto;display:flex;gap:6px}
+.seg{display:flex;background:var(--surface3);border-radius:9px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;padding:5px 12px;border-radius:7px;font-size:12px;font-weight:700;color:var(--ink2);cursor:pointer;min-height:30px}
+.seg button.on{background:var(--surface);color:var(--ink);box-shadow:var(--shadow-sm)}
+
+/* Chart */
+.chart-wrap{display:flex;align-items:flex-end;gap:6px;height:168px;padding-top:8px}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;height:100%;justify-content:flex-end}
+.bar{width:100%;max-width:44px;border-radius:8px 8px 4px 4px;background:var(--teal-l);position:relative;transition:height .5s ease;min-height:8px}
+.bar.fill{background:linear-gradient(180deg,var(--cyan),var(--teal))}
+.bar.today{outline:2px solid var(--amber);outline-offset:2px}
+.bar b{position:absolute;top:-22px;left:50%;transform:translateX(-50%);font-size:11.5px;font-weight:800;white-space:nowrap}
+.bar-col span{font-size:11.5px;color:var(--muted);font-weight:700}
+.chart-note{display:flex;gap:18px;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);font-size:12.5px;color:var(--ink2);font-weight:600;flex-wrap:wrap}
+.chart-note b{color:var(--ink)}
+
+/* Gauge */
+.gauge-wrap{display:flex;flex-direction:column;align-items:center;text-align:center}
+.gauge{position:relative;width:172px;height:172px}
+.gauge svg{transform:rotate(-90deg)}
+.gauge-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.gauge-center b{font-size:34px;letter-spacing:-.03em;line-height:1}
+.gauge-center span{font-size:12px;color:var(--muted);font-weight:700;margin-top:4px}
+.gauge-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;margin-top:16px}
+.gstat{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:11px 12px;text-align:left}
+.gstat b{font-size:16px;display:block}
+.gstat span{font-size:11.5px;color:var(--muted);font-weight:600}
+
+/* Pipeline */
+.pipeline-head{display:flex;align-items:center;gap:12px;margin:26px 0 14px;flex-wrap:wrap}
+.pipeline-head h2{font-size:18px;margin:0;letter-spacing:-.01em}
+.pipeline-head p{margin:0;color:var(--muted);font-size:13px;font-weight:500}
+.pipeline{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.pipe-col{background:var(--surface2);border:1px solid var(--line);border-radius:var(--r-lg);padding:14px;min-height:120px}
+.pipe-col-head{display:flex;align-items:center;gap:8px;padding:2px 4px 12px}
+.pipe-dot{width:9px;height:9px;border-radius:50%}
+.pipe-col-head b{font-size:13.5px}
+.pipe-count{margin-left:auto;background:var(--surface);border:1px solid var(--line);font-size:12px;font-weight:800;padding:2px 9px;border-radius:99px}
+.order{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:13px 14px;margin-bottom:10px;box-shadow:var(--shadow-sm)}
+.order:last-child{margin-bottom:0}
+.order-top{display:flex;align-items:center;gap:8px}
+.order-top b{font-size:14px}
+.order-id{margin-left:auto;font-size:11px;color:var(--muted)}
+.src{font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:99px;letter-spacing:.02em}
+.src.wa{background:#E4F7EA;color:#128A43}.src.toko{background:var(--blue-l);color:var(--blue)}.src.langganan{background:var(--amber-l);color:var(--amber)}
+.order p{margin:7px 0 0;font-size:12.5px;color:var(--ink2);line-height:1.55;font-weight:500}
+.order-meta{display:flex;gap:12px;margin-top:9px;font-size:12px;color:var(--muted);font-weight:600;flex-wrap:wrap}
+.order-foot{display:flex;align-items:center;gap:8px;margin-top:11px;padding-top:11px;border-top:1px dashed var(--line)}
+.order-foot b{font-size:14px}
+.order-foot .move{margin-left:auto;border:0;background:var(--teal);color:#fff;font-size:12px;font-weight:800;padding:7px 13px;border-radius:8px;cursor:pointer;min-height:34px}
+.order-foot .move.done{background:var(--green)}
+.order-foot .move:disabled{opacity:.55;cursor:default}
+.pay{font-size:11px;font-weight:800;padding:3px 8px;border-radius:99px;background:var(--green-l);color:var(--green)}
+.pay.unpaid{background:var(--red-l);color:var(--red)}
+.empty-note{font-size:12.5px;color:var(--muted);text-align:center;padding:16px 6px;font-weight:600;display:none}
+
+/* Stock */
+.stock-row{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px dashed var(--line)}
+.stock-row:last-child{border-bottom:0;padding-bottom:2px}
+.stock-ico{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-size:17px;flex-shrink:0}
+.stock-row b{font-size:13.5px;display:block}
+.stock-row span{font-size:12px;color:var(--muted);font-weight:500}
+.stock-num{margin-left:auto;text-align:right}
+.stock-num b{font-size:16px}
+.stock-bar{height:6px;background:var(--surface3);border-radius:99px;margin-top:5px;width:86px;overflow:hidden}
+.stock-bar i{display:block;height:100%;border-radius:99px;background:var(--teal)}
+.stock-bar i.low{background:var(--red)} .stock-bar i.mid{background:var(--amber)}
+.tag{font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:99px}
+.tag.ok{background:var(--green-l);color:var(--green)} .tag.warn{background:var(--amber-l);color:var(--amber)} .tag.bad{background:var(--red-l);color:var(--red)}
+
+/* Delivery */
+.driver{display:flex;gap:12px;padding:11px 0;border-bottom:1px dashed var(--line)}
+.driver:last-child{border:0}
+.driver .avatar{width:40px;height:40px;font-size:13px}
+.driver b{font-size:13.5px}
+.driver p{margin:2px 0 0;font-size:12px;color:var(--muted);font-weight:500;line-height:1.5}
+.driver .st{margin-left:auto;text-align:right;flex-shrink:0}
+.progress{height:6px;background:var(--surface3);border-radius:99px;width:74px;margin-top:7px;overflow:hidden}
+.progress i{display:block;height:100%;background:var(--green);border-radius:99px}
+
+/* Recent orders table-ish */
+.recent{display:flex;flex-direction:column}
+.rrow{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px dashed var(--line)}
+.rrow:last-child{border:0}
+.rrow .avatar{width:36px;height:36px;font-size:12px;background:var(--teal-l);color:var(--teal-d)}
+.rrow b{font-size:13.5px;display:block}
+.rrow span{font-size:12px;color:var(--muted);font-weight:500}
+.rrow .amt{margin-left:auto;text-align:right}
+.rrow .amt b{font-size:13.5px}
+.status{font-size:11px;font-weight:800;padding:4px 9px;border-radius:99px;white-space:nowrap}
+.status.selesai{background:var(--green-l);color:var(--green)} .status.antar{background:var(--blue-l);color:var(--blue)} .status.proses{background:var(--amber-l);color:var(--amber)} .status.baru{background:var(--teal-l);color:var(--teal-d)}
+
+.alert{display:flex;gap:11px;background:var(--amber-l);border:1px solid color-mix(in srgb,var(--amber) 30%, transparent);border-radius:var(--r-md);padding:13px 14px;margin-top:14px}
+.alert b{font-size:13px;display:block}
+.alert p{margin:3px 0 0;font-size:12.5px;line-height:1.55;color:var(--ink2);font-weight:500}
+
+/* Demo banner */
+.demo-banner{display:flex;gap:12px;align-items:flex-start;background:var(--amber-l);border:1.5px dashed var(--amber);border-radius:var(--r-md);padding:13px 16px;margin-top:18px}
+.demo-banner .tag{flex-shrink:0;background:var(--amber);color:#fff;font-size:11px;font-weight:800;padding:4px 10px;border-radius:99px;letter-spacing:.04em;margin-top:1px}
+.demo-banner p{margin:0;font-size:13px;line-height:1.6;color:var(--ink2);font-weight:500}
+.demo-banner p b{color:var(--ink)}
+
+/* Section head */
+.sec-head{display:flex;align-items:flex-end;gap:12px;margin:28px 0 6px;flex-wrap:wrap}
+.sec-head h2{font-size:18px;margin:0;letter-spacing:-.01em}
+.sec-head p{margin:4px 0 0;color:var(--muted);font-size:13px;font-weight:500;max-width:640px;line-height:1.55}
+.sec-head .right{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.role-strip{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 14px}
+.role-chip{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:700;padding:7px 12px;border-radius:99px;border:1px solid var(--line);background:var(--surface)}
+.role-chip.admin{border-color:var(--teal);color:var(--teal-d);background:var(--teal-l)}
+.role-chip.apk{color:var(--ink2)}
+
+/* Products */
+.prod-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.prod{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--shadow-sm);display:flex;flex-direction:column}
+.prod-photo{height:128px;display:grid;place-items:center;font-size:52px;position:relative}
+.prod-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.prod-photo .foto-lbl{position:absolute;bottom:8px;left:10px;font-size:10px;font-weight:800;letter-spacing:.06em;background:rgba(0,0,0,.45);color:#fff;padding:3px 8px;border-radius:99px}
+.prod-photo .vis{position:absolute;top:8px;right:10px;font-size:10.5px;font-weight:800;padding:4px 9px;border-radius:99px;background:var(--green);color:#fff}
+.prod-photo .vis.off{background:var(--muted)}
+.ph1{background:linear-gradient(135deg,#BFE8EC,#7FC9D1)} .ph2{background:linear-gradient(135deg,#D7EBFF,#9CC4F5)}
+.ph3{background:linear-gradient(135deg,#DFF3E2,#A5D8AE)} .ph4{background:linear-gradient(135deg,#FFF0D6,#F5CD8A)}
+.ph5{background:linear-gradient(135deg,#FDE3E3,#F2A9A9)} .ph6{background:linear-gradient(135deg,#E8E2F7,#BBAEE8)}
+.prod-body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:5px;flex:1}
+.prod-body .cat{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--teal)}
+.prod-body b{font-size:15px;line-height:1.35}
+.prod-body .desc{font-size:12.5px;color:var(--muted);font-weight:500;line-height:1.5}
+.prod-nums{display:flex;align-items:center;gap:10px;margin-top:8px}
+.prod-nums .price{font-size:16px;font-weight:800}
+.prod-nums .stk{margin-left:auto;font-size:11.5px;font-weight:800;padding:4px 9px;border-radius:99px;background:var(--green-l);color:var(--green)}
+.prod-nums .stk.low{background:var(--red-l);color:var(--red)} .prod-nums .stk.mid{background:var(--amber-l);color:var(--amber)}
+.prod-actions{display:flex;gap:8px;margin-top:12px}
+.btn-edit{flex:1;background:var(--teal);color:#fff;border:0;border-radius:10px;font-weight:800;font-size:13px;cursor:pointer;min-height:40px}
+.btn-edit:hover{background:var(--teal-d)}
+.btn-del{background:var(--surface);border:1.5px solid var(--red);color:var(--red);border-radius:10px;font-weight:800;font-size:13px;cursor:pointer;min-height:40px;padding:0 16px}
+.btn-del.confirm{background:var(--red);color:#fff}
+
+/* Settings + APK preview */
+.set-row{display:grid;grid-template-columns:1.7fr 1fr;gap:16px;margin-top:16px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12.5px;font-weight:800;margin-bottom:6px}
+.field label span{color:var(--muted);font-weight:600}
+.field input,.field textarea,.field select{width:100%;border:1.5px solid var(--line);background:var(--surface2);color:var(--ink);border-radius:10px;padding:10px 12px;font-size:14px;font-family:inherit;min-height:42px;outline:none}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--teal)}
+.field .note{font-size:11.5px;color:var(--muted);margin-top:5px;font-weight:500;line-height:1.5}
+.field-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.phone{width:100%;max-width:270px;margin:0 auto;background:var(--surface2);border:2px solid var(--line);border-radius:30px;padding:12px;box-shadow:var(--shadow)}
+.phone-scr{background:var(--surface);border-radius:22px;overflow:hidden;border:1px solid var(--line)}
+.phone-head{background:var(--teal-d);color:#fff;padding:14px}
+.phone-head b{font-size:14.5px;display:block}
+.phone-head span{font-size:11px;opacity:.85}
+.phone-wa{margin:12px;background:#E4F7EA;border:1.5px solid #BDE5C8;color:#0E6B33;border-radius:12px;padding:10px 12px;font-size:12.5px;font-weight:800;text-align:center}
+.phone-wa small{display:block;font-weight:600;font-size:11px;margin-top:2px}
+.phone-prod{display:flex;align-items:center;gap:9px;padding:9px 12px;border-top:1px dashed var(--line);font-size:12.5px}
+.phone-prod .thumb{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;font-size:16px;flex-shrink:0}
+.phone-prod b{font-size:12.5px;display:block;line-height:1.3}
+.phone-prod span{font-size:11px;color:var(--muted);font-weight:600}
+.phone-prod .pr{margin-left:auto;font-weight:800;font-size:12.5px;white-space:nowrap}
+.phone-foot{padding:10px 12px 14px;font-size:10.5px;color:var(--muted);text-align:center;font-weight:600;line-height:1.5}
+
+/* Modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(6,30,34,.55);display:none;align-items:flex-end;justify-content:center;z-index:60;padding:0}
+.modal-overlay.open{display:flex}
+.modal{background:var(--surface);width:100%;max-width:560px;max-height:92vh;overflow-y:auto;border-radius:22px 22px 0 0;padding:22px;animation:up .25s ease}
+@media(min-width:640px){.modal-overlay{align-items:center;padding:20px}.modal{border-radius:22px}}
+@keyframes up{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
+.modal h3{margin:0 0 4px;font-size:18px}
+.modal .sub2{font-size:12.5px;color:var(--muted);font-weight:500;margin-bottom:16px;line-height:1.55}
+.photo-edit{display:flex;gap:14px;align-items:center;background:var(--surface2);border:1px dashed var(--line);border-radius:14px;padding:12px;margin-bottom:16px}
+.photo-preview{width:84px;height:84px;border-radius:14px;display:grid;place-items:center;font-size:38px;flex-shrink:0;position:relative;overflow:hidden}
+.photo-preview img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.photo-edit .acts{display:flex;flex-direction:column;gap:8px}
+.photo-edit .acts label,.photo-edit .acts button{min-height:38px;display:inline-flex;align-items:center;justify-content:center;padding:0 14px;border-radius:9px;font-size:12.5px;font-weight:800;cursor:pointer}
+.photo-edit .acts label{background:var(--teal);color:#fff}
+.photo-edit .acts button{background:var(--surface);border:1.5px solid var(--line);color:var(--ink)}
+.photo-edit .hint2{font-size:11px;color:var(--muted);font-weight:500;line-height:1.5}
+.modal-actions{display:flex;gap:10px;margin-top:6px}
+.modal-actions .save{flex:1;background:var(--teal);color:#fff;border:0;border-radius:11px;font-weight:800;font-size:14px;min-height:46px;cursor:pointer}
+.modal-actions .cancel{background:var(--surface);border:1.5px solid var(--line);color:var(--ink);border-radius:11px;font-weight:800;font-size:14px;min-height:46px;padding:0 20px;cursor:pointer}
+
+.foot-note{margin-top:22px;font-size:12px;color:var(--muted);text-align:center;font-weight:500}
+.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,80px);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:12px;font-size:13.5px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.25);transition:.3s;z-index:50;max-width:92vw;text-align:center;opacity:0;visibility:hidden;pointer-events:none}
+.toast.show{transform:translate(-50%,0);opacity:1;visibility:visible}
+.mobile-nav{display:none}
+
+@media (max-width:1080px){
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .row2,.row3{grid-template-columns:1fr}
+  .pipeline{grid-template-columns:1fr}
+  .prod-grid{grid-template-columns:repeat(2,1fr)}
+  .set-row{grid-template-columns:1fr}
+}
+@media (max-width:820px){
+  .sidebar{display:none}
+  .main{padding:18px 16px 96px}
+  .topbar h1{font-size:22px}
+  .search input{width:110px}
+  .mobile-nav{display:flex;position:fixed;bottom:0;left:0;right:0;background:var(--surface);border-top:1px solid var(--line);z-index:40;padding:8px 6px calc(8px + env(safe-area-inset-bottom));justify-content:space-around}
+  .mobile-nav a{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;font-weight:700;color:var(--muted);padding:6px 10px;border-radius:10px;min-height:48px;justify-content:center}
+  .mobile-nav a.active{color:var(--teal);background:var(--teal-l)}
+  .mobile-nav a span{font-size:19px}
+}
+@media (max-width:560px){.prod-grid{grid-template-columns:1fr}.field-grid{grid-template-columns:1fr}}
+@media (max-width:480px){.kpis{grid-template-columns:1fr 1fr;gap:10px}.kpi{padding:14px}.kpi .val{font-size:22px}}
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">A</div>
+      <div><b>ACPM</b><span>Depot Air Isi Ulang</span></div>
+    </div>
+    <nav class="nav" id="sideNav">
+      <div class="nav-label">Menu Utama</div>
+      <a href="#" class="active"><span class="ico">▦</span> Ringkasan</a>
+      <a href="#pipeline"><span class="ico">🧾</span> Pesanan <span class="badge" id="navBadge">12</span></a>
+      <a href="#stok"><span class="ico">🫗</span> Stok Galon</a>
+      <a href="#antar"><span class="ico">🛵</span> Pengantaran</a>
+      <a href="#terbaru"><span class="ico">👥</span> Pelanggan</a>
+      <div class="nav-label">Kelola</div>
+      <a href="#produk"><span class="ico">✏️</span> Kelola Produk</a>
+      <a href="#pengaturan"><span class="ico">📱</span> Telepon &amp; WA</a>
+      <a href="#"><span class="ico">💰</span> Keuangan</a>
+      <a href="#"><span class="ico">📊</span> Laporan</a>
+      <a href="#"><span class="ico">⚙️</span> Pengaturan</a>
+    </nav>
+    <div class="side-card">
+      <b>💧 Mesin RO perlu servis</b>
+      <p>Jadwal filter berikutnya 9 Des 2026. Pemakaian sudah 82% dari batas.</p>
+      <button onclick="toast('Pengingat servis ditambahkan ke jadwal')">Atur Pengingat</button>
+    </div>
+    <div class="side-user">
+      <div class="avatar">DR</div>
+      <div><b>Danryu</b><span>Admin Depot</span></div>
+    </div>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <h1>Ringkasan Hari Ini</h1>
+        <div class="sub">Rabu, 2 Desember 2026 · Depot buka 07.00–21.00 WIB · Panel admin untuk mengedit katalog &amp; info depot</div>
+      </div>
+      <div class="top-actions">
+        <label class="search">🔍 <input id="searchInput" type="search" placeholder="Cari pesanan / pelanggan…"></label>
+        <button class="icon-btn" onclick="toast('3 notifikasi baru: 2 pesanan WA, 1 stok menipis')" aria-label="Notifikasi">🔔<span class="dot"></span></button>
+        <button class="btn-primary" onclick="toast('Form pesanan baru — hubungkan ke data ACPM saat integrasi')">＋ Pesanan Baru</button>
+      </div>
+    </div>
+
+    <!-- DEMO BANNER -->
+    <div class="demo-banner">
+      <span class="tag">DESAIN DEMO</span>
+      <p><b>Ini desain demo dengan data contoh — belum terhubung ke data depot sungguhan.</b> Semua tombol edit, tambah, hapus, dan simpan di halaman ini hanya pratinjau tampilan: perubahan tampil di layar ini saja dan tidak tersimpan ke server mana pun.</p>
+    </div>
+
+    <!-- KPI -->
+    <section class="kpis">
+      <div class="kpi">
+        <div class="kpi-top"><div class="kpi-ico" style="background:var(--teal-l)">🧾</div><span class="delta up">▲ 13,2%</span></div>
+        <div class="lbl">Pesanan Hari Ini</div><div class="val">86 <small>pesanan</small></div>
+        <div class="foot">Kemarin 76 pesanan di jam yang sama</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-top"><div class="kpi-ico" style="background:var(--blue-l)">🫗</div><span class="delta up">▲ 8,2%</span></div>
+        <div class="lbl">Galon Terkirim</div><div class="val">142 <small>/ 200 target</small></div>
+        <div class="foot">58 galon lagi untuk capai target harian</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-top"><div class="kpi-ico" style="background:var(--green-l)">💰</div><span class="delta up">▲ 15,1%</span></div>
+        <div class="lbl">Pendapatan Hari Ini</div><div class="val">Rp 1.284.000</div>
+        <div class="foot">Tunai Rp 842rb · QRIS Rp 442rb</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-top"><div class="kpi-ico" style="background:var(--amber-l)">👥</div><span class="delta down">▼ 3 kosong</span></div>
+        <div class="lbl">Galon di Pelanggan</div><div class="val">318 <small>galon</small></div>
+        <div class="foot">214 pelanggan langganan aktif</div>
+      </div>
+    </section>
+
+    <!-- CHART + GAUGE -->
+    <section class="row2">
+      <div class="card">
+        <div class="card-head">
+          <div><h2>Penjualan Galon</h2><div class="hint" id="chartHint">7 hari terakhir · total 812 galon</div></div>
+          <div class="right"><div class="seg" role="tablist">
+            <button class="on" onclick="setChart('minggu',this)">7 Hari</button>
+            <button onclick="setChart('bulan',this)">4 Minggu</button>
+          </div></div>
+        </div>
+        <div class="chart-wrap" id="chart"></div>
+        <div class="chart-note" id="chartNote"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>Target Harian</h2><div class="right"><span class="tag ok">Di jalur ✓</span></div></div>
+        <div class="gauge-wrap">
+          <div class="gauge">
+            <svg width="172" height="172" viewBox="0 0 172 172">
+              <circle cx="86" cy="86" r="74" fill="none" stroke="var(--surface3)" stroke-width="15"/>
+              <circle cx="86" cy="86" r="74" fill="none" stroke="var(--teal)" stroke-width="15" stroke-linecap="round" stroke-dasharray="465" stroke-dashoffset="135"/>
+            </svg>
+            <div class="gauge-center"><b>71%</b><span>142 dari 200 galon</span></div>
+          </div>
+          <div class="gauge-stats">
+            <div class="gstat"><b>14</b><span>Pesanan antre antar</span></div>
+            <div class="gstat"><b>±3 jam</b><span>Estimasi target tercapai</span></div>
+            <div class="gstat"><b>Rp 9.000</b><span>Rata-rata / galon</span></div>
+            <div class="gstat"><b>4,9 ★</b><span>Rating pelanggan</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PIPELINE -->
+    <div class="pipeline-head" id="pipeline">
+      <div><h2>Pipeline Pesanan</h2><p>Geser pesanan maju tahap demi tahap — dari masuk sampai terkirim.</p></div>
+      <div style="margin-left:auto;display:flex;gap:8px">
+        <button class="btn-ghost" onclick="toast('Daftar pesanan diekspor (contoh tampilan)')">⬇ Ekspor</button>
+        <button class="btn-ghost" onclick="toast('Filter: tampilkan pesanan WhatsApp saja')" id="waFilterBtn">💬 Khusus WA</button>
+      </div>
+    </div>
+    <section class="pipeline" id="pipelineBoard">
+      <div class="pipe-col" data-col="0">
+        <div class="pipe-col-head"><span class="pipe-dot" style="background:var(--amber)"></span><b>Baru Masuk</b><span class="pipe-count" data-count>3</span></div>
+        <div class="orders">
+          <article class="order" data-name="bu ratna warung kopi berkah">
+            <div class="order-top"><b>Bu Ratna</b><span class="src wa">WhatsApp</span><span class="order-id mono">#A-1042</span></div>
+            <p>3× galon isi ulang 19L — Warung Kopi Berkah, Jl. Kenanga No. 8</p>
+            <div class="order-meta"><span>12.48</span><span>📍 1,2 km</span><span>🫗 3 galon</span></div>
+            <div class="order-foot"><b>Rp 27.000</b><span class="pay unpaid">Belum bayar</span><button class="move" onclick="moveOrder(this)">Proses →</button></div>
+          </article>
+          <article class="order" data-name="pak dedi kos melati">
+            <div class="order-top"><b>Pak Dedi</b><span class="src langganan">Langganan</span><span class="order-id mono">#A-1043</span></div>
+            <p>5× galon isi ulang 19L — Kos Melati, Jl. Flamboyan Blok C</p>
+            <div class="order-meta"><span>12.55</span><span>📍 2,0 km</span><span>🫗 5 galon</span></div>
+            <div class="order-foot"><b>Rp 45.000</b><span class="pay">Lunas · QRIS</span><button class="move" onclick="moveOrder(this)">Proses →</button></div>
+          </article>
+          <article class="order" data-name="sari laundry express">
+            <div class="order-top"><b>Sari Laundry</b><span class="src wa">WhatsApp</span><span class="order-id mono">#A-1044</span></div>
+            <p>2× galon isi ulang 19L + 1× air RO jerigen — Jl. Mawar No. 21</p>
+            <div class="order-meta"><span>13.02</span><span>📍 0,8 km</span><span>🫗 2 galon</span></div>
+            <div class="order-foot"><b>Rp 24.000</b><span class="pay unpaid">Belum bayar</span><button class="move" onclick="moveOrder(this)">Proses →</button></div>
+          </article>
+          <div class="empty-note">Tidak ada pesanan baru 🎉</div>
+        </div>
+      </div>
+
+      <div class="pipe-col" data-col="1">
+        <div class="pipe-col-head"><span class="pipe-dot" style="background:var(--blue)"></span><b>Sedang Diproses</b><span class="pipe-count" data-count>2</span></div>
+        <div class="orders">
+          <article class="order" data-name="kantor cahaya abadi">
+            <div class="order-top"><b>Kantor Cahaya Abadi</b><span class="src toko">Datang Langsung</span><span class="order-id mono">#A-1039</span></div>
+            <p>10× galon isi ulang 19L — ambil sendiri di depot, minta segel baru</p>
+            <div class="order-meta"><span>12.10</span><span>Ambil sendiri di depot</span><span>🫗 10 galon</span></div>
+            <div class="order-foot"><b>Rp 90.000</b><span class="pay">Lunas · Tunai</span><button class="move" onclick="moveOrder(this)">Antar →</button></div>
+          </article>
+          <article class="order" data-name="bu tini rumah makan sederhana">
+            <div class="order-top"><b>Bu Tini</b><span class="src wa">WhatsApp</span><span class="order-id mono">#A-1040</span></div>
+            <p>4× galon isi ulang 19L — RM Sederhana, Jl. Anggrek No. 3</p>
+            <div class="order-meta"><span>12.22</span><span>📍 1,6 km</span><span>🫗 4 galon</span></div>
+            <div class="order-foot"><b>Rp 36.000</b><span class="pay">Lunas · QRIS</span><button class="move" onclick="moveOrder(this)">Antar →</button></div>
+          </article>
+          <div class="empty-note">Belum ada yang diproses</div>
+        </div>
+      </div>
+
+      <div class="pipe-col" data-col="2">
+        <div class="pipe-col-head"><span class="pipe-dot" style="background:var(--green)"></span><b>Dalam Pengantaran</b><span class="pipe-count" data-count>2</span></div>
+        <div class="orders">
+          <article class="order" data-name="pak agus bengkel maju motor">
+            <div class="order-top"><b>Pak Agus</b><span class="src langganan">Langganan</span><span class="order-id mono">#A-1036</span></div>
+            <p>6× galon isi ulang 19L — Bengkel Maju Motor · Kurir: Budi</p>
+            <div class="order-meta"><span>Berangkat 12.30</span><span>📍 ETA 13.25</span><span>🫗 6 galon</span></div>
+            <div class="order-foot"><b>Rp 54.000</b><span class="pay">Lunas · Tunai</span><button class="move done" onclick="moveOrder(this)">Selesai ✓</button></div>
+          </article>
+          <article class="order" data-name="klinik sehat sentosa">
+            <div class="order-top"><b>Klinik Sehat Sentosa</b><span class="src wa">WhatsApp</span><span class="order-id mono">#A-1037</span></div>
+            <p>8× galon isi ulang 19L — Jl. Cendana No. 15 · Kurir: Jaka</p>
+            <div class="order-meta"><span>Berangkat 12.40</span><span>📍 ETA 13.40</span><span>🫗 8 galon</span></div>
+            <div class="order-foot"><b>Rp 72.000</b><span class="pay unpaid">Bayar di tempat</span><button class="move done" onclick="moveOrder(this)">Selesai ✓</button></div>
+          </article>
+          <div class="empty-note">Tidak ada pengantaran aktif</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ KELOLA PRODUK (EDIT) ============ -->
+    <div class="sec-head" id="produk">
+      <div>
+        <h2>✏️ Kelola Produk &amp; Harga</h2>
+        <p>Di sinilah admin mengubah katalog: ganti foto produk, ubah harga, atur stok, tambah produk baru, atau hapus produk. Hasilnya yang tampil di aplikasi pelanggan.</p>
+      </div>
+      <div class="right">
+        <button class="btn-primary" onclick="openEditor(null)">＋ Tambah Produk</button>
+      </div>
+    </div>
+    <div class="role-strip">
+      <span class="role-chip admin">🖥️ Dashboard ini = tempat MENGEDIT</span>
+      <span class="role-chip apk">📱 APK pelanggan = hanya MENAMPILKAN hasil edit — tidak ada menu edit di APK</span>
+    </div>
+    <section class="prod-grid" id="prodGrid"></section>
+
+    <!-- ============ PENGATURAN KONTAK + PRATINJAU APK ============ -->
+    <div class="sec-head" id="pengaturan">
+      <div>
+        <h2>📱 Pengaturan Telepon &amp; WhatsApp</h2>
+        <p>Nomor dan info yang diubah di sini adalah yang muncul di APK pelanggan — misalnya tombol pesan WhatsApp langsung menuju nomor di bawah ini.</p>
+      </div>
+    </div>
+    <section class="set-row">
+      <div class="card">
+        <div class="field">
+          <label for="setNama">Nama Depot <span>— tampil di header APK</span></label>
+          <input id="setNama" type="text" value="ACPM — Depot Air Isi Ulang" oninput="renderApkPreview()">
+        </div>
+        <div class="field-grid">
+          <div class="field">
+            <label for="setWA">Nomor WhatsApp Order</label>
+            <input id="setWA" type="tel" value="0812-3456-7890" oninput="renderApkPreview()">
+            <div class="note">Tombol “Pesan via WhatsApp” di APK membuka chat ke nomor ini.</div>
+          </div>
+          <div class="field">
+            <label for="setTelp">Nomor Telepon Depot</label>
+            <input id="setTelp" type="tel" value="(021) 555-0134" oninput="renderApkPreview()">
+            <div class="note">Muncul di menu Kontak &amp; halaman bantuan APK.</div>
+          </div>
+        </div>
+        <div class="field">
+          <label for="setAlamat">Alamat Depot</label>
+          <input id="setAlamat" type="text" value="Jl. Kenanga No. 8, Jakarta" oninput="renderApkPreview()">
+        </div>
+        <div class="field-grid">
+          <div class="field">
+            <label for="setJam">Jam Operasional</label>
+            <input id="setJam" type="text" value="Setiap hari 07.00–21.00 WIB" oninput="renderApkPreview()">
+          </div>
+          <div class="field">
+            <label for="setOngkir">Ongkir Antar <span>— per pesanan</span></label>
+            <input id="setOngkir" type="text" value="Gratis ≤ 2 km · Rp 3.000 di atasnya">
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:4px">
+          <button class="btn-primary" onclick="toast('DEMO — pengaturan belum tersimpan ke server; ini hanya pratinjau tampilan')">💾 Simpan Pengaturan</button>
+          <span style="font-size:12px;color:var(--muted);font-weight:600">Ketik di kolom mana pun — pratinjau APK di samping langsung ikut berubah.</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>Pratinjau di APK Pelanggan</h2></div>
+        <div class="phone">
+          <div class="phone-scr">
+            <div class="phone-head"><b id="apkNama">ACPM — Depot Air Isi Ulang</b><span id="apkJam">Setiap hari 07.00–21.00 WIB</span></div>
+            <div class="phone-wa">💬 Pesan via WhatsApp<small id="apkWA">0812-3456-7890</small></div>
+            <div id="apkProds"></div>
+            <div class="phone-foot" id="apkAlamat">Jl. Kenanga No. 8, Jakarta<br>☎ (021) 555-0134</div>
+          </div>
+        </div>
+        <p style="font-size:12px;color:var(--muted);font-weight:500;line-height:1.6;margin:14px 0 0;text-align:center">Begini tampilan hasil edit admin di HP pelanggan:<br>lihat &amp; pesan saja — <b style="color:var(--ink)">tanpa tombol edit</b>.</p>
+      </div>
+    </section>
+
+    <!-- BOTTOM ROW -->
+    <section class="row3">
+      <div class="card" id="stok">
+        <div class="card-head"><h2>Stok Galon &amp; Inventaris</h2><span class="right"><span class="tag warn">2 perlu perhatian</span></span></div>
+        <div class="stock-row">
+          <div class="stock-ico" style="background:var(--teal-l)">🫗</div>
+          <div><b>Galon penuh siap antar</b><span>Kapasitas gudang 120</span></div>
+          <div class="stock-num"><b>64</b><div class="stock-bar"><i style="width:53%"></i></div></div>
+        </div>
+        <div class="stock-row">
+          <div class="stock-ico" style="background:var(--surface3)">⚪</div>
+          <div><b>Galon kosong di depot</b><span>Menunggu dicuci &amp; diisi</span></div>
+          <div class="stock-num"><b>37</b><div class="stock-bar"><i style="width:31%"></i></div></div>
+        </div>
+        <div class="stock-row">
+          <div class="stock-ico" style="background:var(--blue-l)">🏠</div>
+          <div><b>Galon beredar di pelanggan</b><span>Dari total 428 galon milik depot</span></div>
+          <div class="stock-num"><b>318</b><div class="stock-bar"><i style="width:71%"></i></div></div>
+        </div>
+        <div class="stock-row">
+          <div class="stock-ico" style="background:var(--red-l)">🔧</div>
+          <div><b>Galon rusak / bocor</b><span>Perlu diganti bulan ini</span></div>
+          <div class="stock-num"><b>9</b> <span class="tag bad">Segera ganti</span><div class="stock-bar"><i class="low" style="width:12%"></i></div></div>
+        </div>
+        <div class="stock-row">
+          <div class="stock-ico" style="background:var(--amber-l)">🧢</div>
+          <div><b>Tutup &amp; segel galon</b><span>Sisa untuk ±6 hari produksi</span></div>
+          <div class="stock-num"><b>480</b> <span class="tag warn">Pesan ulang</span><div class="stock-bar"><i class="mid" style="width:28%"></i></div></div>
+        </div>
+        <div class="stock-row">
+          <div class="stock-ico" style="background:var(--green-l)">🧴</div>
+          <div><b>Tisu galon &amp; tisu segel</b><span>Stok aman 2 minggu</span></div>
+          <div class="stock-num"><b>1.150</b> <span class="tag ok">Aman</span><div class="stock-bar"><i style="width:78%"></i></div></div>
+        </div>
+        <div class="alert"><span style="font-size:18px">⚠️</span><div><b>Stok galon penuh di bawah ambang sore</b><p>Biasanya pesanan memuncak 15.00–19.00. Isi ulang 37 galon kosong sekarang agar tidak kehabisan saat jam ramai.</p></div></div>
+      </div>
+
+      <div class="card" id="antar">
+        <div class="card-head"><h2>Kurir &amp; Pengantaran</h2><div class="hint">2 kurir aktif hari ini</div></div>
+        <div class="driver">
+          <div class="avatar" style="background:var(--teal-l);color:var(--teal-d)">BD</div>
+          <div><b>Budi Santoso</b><p>Rute Kenanga – Anggrek<br>Berangkat 12.30 · motor B 4521 ACP</p></div>
+          <div class="st"><span class="status antar">Di jalan</span><div class="progress"><i style="width:60%"></i></div><p style="margin-top:5px">3 dari 5 titik</p></div>
+        </div>
+        <div class="driver">
+          <div class="avatar" style="background:var(--blue-l);color:var(--blue)">JK</div>
+          <div><b>Jaka Pratama</b><p>Rute Cendana – Flamboyan<br>Berangkat 12.40 · motor B 6117 ACP</p></div>
+          <div class="st"><span class="status antar">Di jalan</span><div class="progress"><i style="width:35%"></i></div><p style="margin-top:5px">2 dari 6 titik</p></div>
+        </div>
+        <div class="driver">
+          <div class="avatar" style="background:var(--green-l);color:var(--green)">✓</div>
+          <div><b>Rute Pagi — Selesai</b><p>14 titik · 52 galon terkirim<br>Selesai 11.45 · tanpa kendala</p></div>
+          <div class="st"><span class="status selesai">Selesai</span><div class="progress"><i style="width:100%"></i></div><p style="margin-top:5px">14 dari 14 titik</p></div>
+        </div>
+        <div style="margin-top:14px;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:13px 14px">
+          <b style="font-size:13px">🗓️ Jadwal antar berikutnya — 14.00</b>
+          <p style="margin:4px 0 0;font-size:12.5px;color:var(--ink2);line-height:1.6;font-weight:500">Rute sore: 9 pesanan, 31 galon. Kurir cadangan (Rian) siaga mulai 15.00 untuk jam puncak.</p>
+        </div>
+      </div>
+
+      <div class="card" id="terbaru">
+        <div class="card-head"><h2>Pesanan Terakhir</h2><div class="right"><button class="btn-ghost" onclick="toast('Membuka semua pesanan (contoh tampilan)')">Lihat Semua</button></div></div>
+        <div class="recent" id="recentList">
+          <div class="rrow" data-name="bu ratna"><div class="avatar">BR</div><div><b>Bu Ratna</b><span>3 galon · 12.48 · WhatsApp</span></div><div class="amt"><b>Rp 27.000</b><br><span class="status baru">Baru</span></div></div>
+          <div class="rrow" data-name="pak dede dedi kos melati"><div class="avatar">PD</div><div><b>Pak Dedi — Kos Melati</b><span>5 galon · 12.55 · Langganan</span></div><div class="amt"><b>Rp 45.000</b><br><span class="status baru">Baru</span></div></div>
+          <div class="rrow" data-name="kantor cahaya abadi"><div class="avatar">CA</div><div><b>Kantor Cahaya Abadi</b><span>10 galon · 12.10 · Ambil sendiri</span></div><div class="amt"><b>Rp 90.000</b><br><span class="status proses">Diproses</span></div></div>
+          <div class="rrow" data-name="pak agus bengkel"><div class="avatar">PA</div><div><b>Pak Agus — Bengkel</b><span>6 galon · 11.58 · Kurir Budi</span></div><div class="amt"><b>Rp 54.000</b><br><span class="status antar">Diantar</span></div></div>
+          <div class="rrow" data-name="klinik sehat sentosa"><div class="avatar">KS</div><div><b>Klinik Sehat Sentosa</b><span>8 galon · 11.40 · Kurir Jaka</span></div><div class="amt"><b>Rp 72.000</b><br><span class="status antar">Diantar</span></div></div>
+          <div class="rrow" data-name="bu sari warung nasi"><div class="avatar">BS</div><div><b>Bu Sari — Warung Nasi</b><span>4 galon · 11.15 · WhatsApp</span></div><div class="amt"><b>Rp 36.000</b><br><span class="status selesai">Selesai</span></div></div>
+          <div class="rrow" data-name="masjid al ikhlas"><div class="avatar">MI</div><div><b>Masjid Al-Ikhlas</b><span>12 galon · 10.30 · Langganan Jumat</span></div><div class="amt"><b>Rp 108.000</b><br><span class="status selesai">Selesai</span></div></div>
+        </div>
+      </div>
+    </section>
+
+    <p class="foot-note"><b>DESAIN DEMO</b> — Dashboard Admin ACPM dengan data contoh, belum terhubung ke data depot sungguhan. Semua edit produk, harga, foto, stok, dan nomor WA di halaman ini hanya pratinjau tampilan di perangkat ini; di versi terhubung, hasil edit di sinilah yang tampil di APK pelanggan.</p>
+  </main>
+</div>
+
+<!-- Mobile nav -->
+<nav class="mobile-nav">
+  <a href="#" class="active"><span>▦</span>Ringkasan</a>
+  <a href="#pipeline"><span>🧾</span>Pesanan</a>
+  <a href="#stok"><span>🫗</span>Stok</a>
+  <a href="#antar"><span>🛵</span>Antar</a>
+  <a href="#produk"><span>✏️</span>Produk</a>
+</nav>
+
+<!-- ============ MODAL EDIT PRODUK ============ -->
+<div class="modal-overlay" id="editorOverlay" role="dialog" aria-modal="true" aria-labelledby="editorTitle">
+  <div class="modal">
+    <h3 id="editorTitle">Edit Produk</h3>
+    <div class="sub2">Perubahan di bawah ini adalah contoh tampilan layar edit. Di versi terhubung nanti, menekan Simpan akan memperbarui katalog yang tampil di APK pelanggan.</div>
+
+    <div class="photo-edit">
+      <div class="photo-preview ph1" id="epPhoto"><span id="epEmoji">🫗</span></div>
+      <div>
+        <div class="acts">
+          <label for="epFile">📷 Ganti Foto Produk</label>
+          <input id="epFile" type="file" accept="image/*" style="display:none">
+          <button type="button" onclick="cyclePhoto()">🎨 Pakai Ilustrasi Contoh</button>
+        </div>
+        <div class="hint2" style="margin-top:8px">Foto dari galeri HP/komputer tampil sebagai pratinjau di sini. Ilustrasi contoh berganti warna &amp; ikon tiap diklik.</div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="epNama">Nama Produk</label>
+      <input id="epNama" type="text" placeholder="cth. Galon Isi Ulang 19L">
+    </div>
+    <div class="field-grid">
+      <div class="field">
+        <label for="epHarga">Harga (Rp)</label>
+        <input id="epHarga" type="number" min="0" step="500" placeholder="9000">
+      </div>
+      <div class="field">
+        <label for="epStok">Stok Tersedia</label>
+        <input id="epStok" type="number" min="0" step="1" placeholder="0">
+      </div>
+    </div>
+    <div class="field-grid">
+      <div class="field">
+        <label for="epKat">Kategori</label>
+        <select id="epKat">
+          <option>Isi Ulang</option><option>Galon &amp; Kemasan</option><option>Perlengkapan</option><option>Peralatan</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="epVis">Tampil di APK Pelanggan?</label>
+        <select id="epVis">
+          <option value="1">Ya — tampil</option><option value="0">Tidak — sembunyikan</option>
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label for="epDesc">Deskripsi Singkat</label>
+      <textarea id="epDesc" rows="2" placeholder="cth. Air RO isi ulang, galon dicuci & disegel higienis."></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="cancel" onclick="closeEditor()">Batal</button>
+      <button class="save" onclick="saveProduct()">💾 Simpan Produk</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+var toastTimer;
+function toast(msg){
+  var t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){t.classList.remove('show')},2600);
+}
+
+/* ---- Chart ---- */
+var chartData={
+  minggu:{labels:['Kam','Jum','Sab','Min','Sen','Sel','Rab'],values:[98,124,131,86,112,119,142],hint:'7 hari terakhir · total 812 galon',note:'<span>Hari terbaik: <b>Rabu — 142 galon</b></span><span>Rata-rata: <b>116 galon/hari</b></span><span>vs minggu lalu: <b style="color:var(--green)">▲ 9,4%</b></span>'},
+  bulan:{labels:['Minggu 1','Minggu 2','Minggu 3','Minggu 4'],values:[742,798,765,812],hint:'4 minggu terakhir · total 3.117 galon',note:'<span>Total bulan berjalan: <b>3.117 galon</b></span><span>Pendapatan kotor: <b>±Rp 28,1 jt</b></span><span>vs bulan lalu: <b style="color:var(--green)">▲ 6,8%</b></span>'}
+};
+function renderChart(key){
+  var d=chartData[key], max=Math.max.apply(null,d.values), wrap=document.getElementById('chart');
+  wrap.innerHTML='';
+  d.values.forEach(function(v,i){
+    var col=document.createElement('div'); col.className='bar-col';
+    var isToday = key==='minggu' && i===d.values.length-1;
+    col.innerHTML='<div class="bar '+(v===max?'fill':'')+(isToday?' today':'')+'" style="height:'+Math.round(v/max*78)+'%"><b>'+v+'</b></div><span>'+d.labels[i]+'</span>';
+    wrap.appendChild(col);
+  });
+  document.getElementById('chartHint').textContent=d.hint;
+  document.getElementById('chartNote').innerHTML=d.note;
+}
+function setChart(key,btn){
+  btn.parentElement.querySelectorAll('button').forEach(function(b){b.classList.remove('on')});
+  btn.classList.add('on'); renderChart(key);
+}
+renderChart('minggu');
+
+/* ---- Pipeline move ---- */
+var stageBtn=['Proses →','Antar →','Selesai ✓'];
+function updateCounts(){
+  var total=0;
+  document.querySelectorAll('.pipe-col').forEach(function(col){
+    var n=col.querySelectorAll('.order').length; total+=n;
+    col.querySelector('[data-count]').textContent=n;
+    col.querySelector('.empty-note').style.display = n===0 ? 'block':'none';
+  });
+  var badge=document.getElementById('navBadge'); if(badge) badge.textContent=total;
+}
+function moveOrder(btn){
+  var card=btn.closest('.order');
+  var col=btn.closest('.pipe-col');
+  var idx=parseInt(col.getAttribute('data-col'),10);
+  if(idx>=2){
+    card.style.opacity='.55';
+    btn.textContent='Terkirim ✓'; btn.disabled=true;
+    toast('Pesanan '+card.querySelector('.order-id').textContent+' selesai — galon terkirim 🎉');
+    setTimeout(function(){ card.remove(); updateCounts(); },900);
+    return;
+  }
+  var next=document.querySelector('.pipe-col[data-col="'+(idx+1)+'"] .orders');
+  var empty=next.querySelector('.empty-note');
+  next.insertBefore(card,empty);
+  btn.textContent=stageBtn[idx+1];
+  if(idx+1===2) btn.classList.add('done'); 
+  toast('Pesanan '+card.querySelector('.order-id').textContent+' pindah ke tahap berikutnya');
+  updateCounts();
+}
+updateCounts();
+
+/* ---- WA filter ---- */
+var waOnly=false;
+document.getElementById('waFilterBtn').addEventListener('click',function(){
+  waOnly=!waOnly;
+  this.style.background = waOnly ? 'var(--teal-l)' : '';
+  this.style.borderColor = waOnly ? 'var(--teal)' : '';
+  document.querySelectorAll('#pipelineBoard .order').forEach(function(o){
+    var isWa=o.querySelector('.src.wa');
+    o.style.display = (waOnly && !isWa) ? 'none':'';
+  });
+});
+
+/* ---- Search ---- */
+document.getElementById('searchInput').addEventListener('input',function(){
+  var q=this.value.trim().toLowerCase();
+  document.querySelectorAll('#pipelineBoard .order, #recentList .rrow').forEach(function(el){
+    var name=(el.getAttribute('data-name')||'');
+    el.style.display = (!q || name.indexOf(q)>-1) ? '' : 'none';
+  });
+  if(q) document.getElementById('pipeline').scrollIntoView({behavior:'smooth',block:'start'});
+});
+
+/* ---- Kelola Produk (DEMO — data contoh, hanya di memori halaman) ---- */
+var products=[
+  {id:1,nama:'Galon Isi Ulang 19L',kat:'Isi Ulang',harga:9000,stok:64,emoji:'🫗',ph:'ph1',img:null,vis:true,desc:'Air RO isi ulang. Galon dicuci, disterilkan, dan disegel higienis.'},
+  {id:2,nama:'Galon Baru + Air 19L',kat:'Galon & Kemasan',harga:65000,stok:22,emoji:'🛢️',ph:'ph2',img:null,vis:true,desc:'Galon polikarbonat baru sudah termasuk air isi ulang pertama.'},
+  {id:3,nama:'Air RO Jerigen 5L',kat:'Galon & Kemasan',harga:6000,stok:40,emoji:'🧴',ph:'ph3',img:null,vis:true,desc:'Praktis untuk kos, kantor kecil, dan acara.'},
+  {id:4,nama:'Botol 600ml — 1 Dus (24 botol)',kat:'Galon & Kemasan',harga:38000,stok:15,emoji:'📦',ph:'ph4',img:null,vis:true,desc:'Air minum botol untuk hajatan, rapat, dan warung.'},
+  {id:5,nama:'Tutup & Segel Galon',kat:'Perlengkapan',harga:500,stok:480,emoji:'🧢',ph:'ph5',img:null,vis:true,desc:'Tutup galon food-grade lengkap dengan segel dan tisu.'},
+  {id:6,nama:'Dispenser Galon Bawah',kat:'Peralatan',harga:285000,stok:6,emoji:'🚰',ph:'ph6',img:null,vis:false,desc:'Dispenser pompa bawah, panas–normal–dingin. Stok terbatas.'}
+];
+var nextId=7, editingId=null, editPh='ph1', editEmoji='🫗', editImg=null;
+var phCycle=['ph1','ph2','ph3','ph4','ph5','ph6'];
+var emojiCycle=['🫗','🛢️','🧴','📦','🧢','🚰','💧','🥤'];
+
+function fmtRp(n){return 'Rp '+Number(n||0).toLocaleString('id-ID')}
+function stkClass(s){return s<=10?'low':(s<=30?'mid':'')}
+function stkText(s){return s<=0?'Stok habis':(s<=10?'Stok menipis · '+s:'Stok '+s)}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+
+function renderProducts(){
+  var grid=document.getElementById('prodGrid');
+  grid.innerHTML='';
+  products.forEach(function(p){
+    var card=document.createElement('article'); card.className='prod';
+    var photo = p.img
+      ? '<img src="'+p.img+'" alt="Foto '+esc(p.nama)+'">'
+      : '<span>'+p.emoji+'</span>';
+    card.innerHTML =
+      '<div class="prod-photo '+p.ph+'">'+photo+
+        '<span class="foto-lbl">FOTO PRODUK</span>'+
+        '<span class="vis'+(p.vis?'':' off')+'">'+(p.vis?'Tampil di APK':'Disembunyikan')+'</span></div>'+
+      '<div class="prod-body"><span class="cat">'+esc(p.kat)+'</span><b>'+esc(p.nama)+'</b>'+
+        '<span class="desc">'+esc(p.desc)+'</span>'+
+        '<div class="prod-nums"><span class="price">'+fmtRp(p.harga)+'</span><span class="stk '+stkClass(p.stok)+'">'+stkText(p.stok)+'</span></div>'+
+        '<div class="prod-actions"><button class="btn-edit" onclick="openEditor('+p.id+')">✏️ Edit</button>'+
+        '<button class="btn-del" onclick="delProduct(this,'+p.id+')">🗑️ Hapus</button></div></div>';
+    grid.appendChild(card);
+  });
+  if(products.length===0){
+    grid.innerHTML='<div class="card" style="grid-column:1/-1;text-align:center;color:var(--muted);font-weight:600;padding:34px">Katalog kosong. Klik “＋ Tambah Produk” untuk menambah produk contoh.</div>';
+  }
+  renderApkPreview();
+}
+
+function renderApkPreview(){
+  var nama=document.getElementById('setNama'), wa=document.getElementById('setWA'),
+      telp=document.getElementById('setTelp'), alm=document.getElementById('setAlamat'),
+      jam=document.getElementById('setJam');
+  if(!nama) return;
+  document.getElementById('apkNama').textContent=nama.value||'ACPM';
+  document.getElementById('apkJam').textContent=jam.value||'';
+  document.getElementById('apkWA').textContent=wa.value||'—';
+  document.getElementById('apkAlamat').innerHTML=esc(alm.value)+'<br>☎ '+esc(telp.value);
+  var wrap=document.getElementById('apkProds'); wrap.innerHTML='';
+  products.filter(function(p){return p.vis}).forEach(function(p){
+    var row=document.createElement('div'); row.className='phone-prod';
+    row.innerHTML='<span class="thumb '+p.ph+'">'+p.emoji+'</span><span><b>'+esc(p.nama)+'</b><span>'+stkText(p.stok)+'</span></span><span class="pr">'+fmtRp(p.harga)+'</span>';
+    wrap.appendChild(row);
+  });
+  if(wrap.innerHTML==='') wrap.innerHTML='<div class="phone-prod"><span style="color:var(--muted);font-weight:600">Belum ada produk yang ditampilkan.</span></div>';
+}
+
+/* Editor modal */
+function setPhotoPreview(){
+  var pv=document.getElementById('epPhoto');
+  pv.className='photo-preview '+editPh;
+  pv.innerHTML = editImg ? '<img src="'+editImg+'" alt="Pratinjau foto produk">' : '<span>'+editEmoji+'</span>';
+}
+function cyclePhoto(){
+  var i=phCycle.indexOf(editPh); editPh=phCycle[(i+1)%phCycle.length];
+  editEmoji=emojiCycle[(emojiCycle.indexOf(editEmoji)+1)%emojiCycle.length];
+  editImg=null; setPhotoPreview();
+}
+document.getElementById('epFile').addEventListener('change',function(){
+  var f=this.files && this.files[0]; if(!f) return;
+  editImg=URL.createObjectURL(f); setPhotoPreview();
+  toast('Foto dipilih — pratinjau contoh, tidak diunggah ke mana pun');
+});
+function openEditor(id){
+  editingId=id;
+  var p = id ? products.filter(function(x){return x.id===id})[0] : null;
+  document.getElementById('editorTitle').textContent = p ? 'Edit Produk' : 'Tambah Produk Baru';
+  document.getElementById('epNama').value = p ? p.nama : '';
+  document.getElementById('epHarga').value = p ? p.harga : '';
+  document.getElementById('epStok').value = p ? p.stok : '';
+  document.getElementById('epKat').value = p ? p.kat : 'Isi Ulang';
+  document.getElementById('epVis').value = p ? (p.vis?'1':'0') : '1';
+  document.getElementById('epDesc').value = p ? p.desc : '';
+  editPh = p ? p.ph : 'ph1'; editEmoji = p ? p.emoji : '🫗'; editImg = p ? p.img : null;
+  document.getElementById('epFile').value='';
+  setPhotoPreview();
+  document.getElementById('editorOverlay').classList.add('open');
+}
+function closeEditor(){document.getElementById('editorOverlay').classList.remove('open')}
+document.getElementById('editorOverlay').addEventListener('click',function(e){ if(e.target===this) closeEditor(); });
+function saveProduct(){
+  var nama=document.getElementById('epNama').value.trim();
+  if(!nama){ toast('Nama produk belum diisi'); return; }
+  var data={
+    nama:nama,
+    harga:parseInt(document.getElementById('epHarga').value,10)||0,
+    stok:parseInt(document.getElementById('epStok').value,10)||0,
+    kat:document.getElementById('epKat').value,
+    vis:document.getElementById('epVis').value==='1',
+    desc:document.getElementById('epDesc').value.trim()||'—',
+    ph:editPh, emoji:editEmoji, img:editImg
+  };
+  if(editingId){
+    products.forEach(function(p){ if(p.id===editingId) Object.assign(p,data); });
+    toast('DEMO — “'+nama+'” diperbarui di pratinjau ini saja');
+  }else{
+    data.id=nextId++; products.push(data);
+    toast('DEMO — produk “'+nama+'” ditambahkan ke pratinjau katalog');
+  }
+  closeEditor(); renderProducts();
+}
+function delProduct(btn,id){
+  if(!btn.classList.contains('confirm')){
+    btn.classList.add('confirm'); btn.textContent='Yakin hapus?';
+    setTimeout(function(){ btn.classList.remove('confirm'); btn.textContent='🗑️ Hapus'; },3000);
+    return;
+  }
+  var p=products.filter(function(x){return x.id===id})[0];
+  products=products.filter(function(x){return x.id!==id});
+  renderProducts();
+  toast('DEMO — “'+(p?p.nama:'Produk')+'” dihapus dari pratinjau katalog');
+}
+renderProducts();
+
+/* ---- Sidebar active ---- */
+document.querySelectorAll('#sideNav a').forEach(function(a){
+  a.addEventListener('click',function(){
+    document.querySelectorAll('#sideNav a').forEach(function(x){x.classList.remove('active')});
+    a.classList.add('active');
+  });
+});
+</script>
+</body>
+</html>
